@@ -3,3 +3,7 @@ for i in range(10):
         print('FizzBuzz')
 
 print('Finished!')
+
+print('First')
+
+print('Second')
