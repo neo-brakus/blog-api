@@ -1,9 +1,12 @@
-for i in range(10):
-    if i % 3 == 0 and i % 5 == 0:
-        print('FizzBuzz')
+map = {
+    'a': 1,
+    'b': 2,
+}
 
-print('Finished!')
+def f(**kwargs):
+    print(kwargs)
+    print(*kwargs)
 
-print('First')
-
-print('Second')
+print(map)
+print(*map)
+f(**map)

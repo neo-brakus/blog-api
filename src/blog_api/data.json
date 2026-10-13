@@ -1,0 +1,39 @@
+[
+    {
+        "title": "Building High-Performance APIs with FastAPI",
+        "content": "FastAPI is a modern, fast web framework for building APIs with Python. In this post, we explore automatic documentation, type hints, and how it compares to older frameworks like Flask.",
+        "category": "Backend",
+        "tags": [
+            "Python",
+            "FastAPI",
+            "Docker"
+        ]
+    },
+    {
+        "title": "Introduction to Enterprise Microservices with Java and Spring Boot",
+        "content": "Spring Boot makes it easy to stand up production-ready applications. Here is how we structure multi-module architectures for enterprise-grade backend services.",
+        "category": "Backend",
+        "tags": [
+            "Java",
+            "Spring Boot"
+        ]
+    },
+    {
+        "title": "Training Custom Deep Learning Models with PyTorch",
+        "content": "PyTorch gives researchers and engineers deep flexibility when defining neural network architectures. We walk through building a custom dataset loader and a training loop.",
+        "category": "Deep Learning",
+        "tags": [
+            "Python",
+            "PyTorch"
+        ]
+    },
+    {
+        "title": "Rapid Prototyping Neural Networks Using Keras",
+        "content": "Keras provides an intuitive, high-level API for building and shipping deep learning models quickly. Perfect for data scientists looking to validate ideas fast.",
+        "category": "Machine Learning",
+        "tags": [
+            "Python",
+            "Keras"
+        ]
+    }
+]
