@@ -3,16 +3,12 @@ name = "blog-api"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
-authors = [
-    { name = "neo-brakus", email = "brakusneo@gmail.com" }
-]
+authors = [{ name = "neo-brakus", email = "brakusneo@gmail.com" }]
 requires-python = ">=3.14"
-dependencies = [
-    "fastapi[standard]>=0.143.0",
-]
+dependencies = ["fastapi[standard]>=0.143.0"]
 
 [tool.fastapi]
-    entrypoint = "src.blog_api.main:app"
+entrypoint = "src.blog_api.main:app"
 
 [project.scripts]
 blog-api = "blog_api:main"
