@@ -1,16 +1,14 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Path, Query
-from sqlmodel import Session, select
+from sqlmodel import Session
 from typing import Annotated
-from datetime import datetime, timezone
 import uuid
-from ..models import PostIn, PostOut, Post
-from .. import database as db
+from blog_api.models import PostIn, PostOut, Post
+from blog_api import database as db
 
 router = APIRouter(
     prefix="/posts",
     tags=["posts"],
 )
-
 
 SessionDep = Annotated[Session, Depends(db.get_session)]
 

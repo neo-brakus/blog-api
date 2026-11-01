@@ -1,5 +1,5 @@
 from sqlmodel import Session, SQLModel, create_engine, select
-from .models.post import Category, Tag, Post # Do not remove this import, Post table will not be loaded otherwise
+from blog_api.models.post import Category, Tag, Post
 from pathlib import Path
 from datetime import datetime, timezone
 import uuid
