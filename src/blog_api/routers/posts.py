@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Path
+from fastapi import APIRouter, Depends, HTTPException, status, Path, Query
 from sqlmodel import Session, select
 from typing import Annotated
 from datetime import datetime, timezone
@@ -15,8 +15,8 @@ router = APIRouter(
 SessionDep = Annotated[Session, Depends(db.get_session)]
 
 @router.get('/', response_model=list[PostOut])
-def get_posts(session: SessionDep) -> list[PostOut]:
-    return db.get_posts(session)
+def get_posts(session: SessionDep, offset: int = 0, limit: int = Query(default=100, le=100)) -> list[PostOut]:
+    return db.get_posts(session, offset, limit)
 
 @router.post('/', status_code=status.HTTP_201_CREATED, response_model=PostOut)
 def create_post(post_in: PostIn, session: SessionDep) -> PostOut:

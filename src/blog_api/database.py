@@ -46,8 +46,8 @@ def create_posts():
         session.commit()
 
 
-def get_posts(session: Session) -> list[Post]:
-    statement = select(Post)
+def get_posts(session: Session, offset: int, limit: int) -> list[Post]:
+    statement = select(Post).offset(offset).limit(limit)
     results = session.exec(statement)
     return list(results.all())
 
