@@ -10,6 +10,22 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 
+description = "A lightweight API for managing blog posts, categories, and tags."
+
+tags_metadata = [
+    {
+        "name": "posts",
+        "description": "Operations for managing blog posts.",
+    },
+]
+
+app = FastAPI(
+    title="Blog API",
+    description=description,
+    version="1.0.0",
+    openapi_tags=tags_metadata,
+    lifespan=lifespan,
+)
 app.include_router(router)
 
 @app.get('/health')
