@@ -1,56 +1,47 @@
-from fastapi import APIRouter, HTTPException, status, Body, Query, Path
+from fastapi import APIRouter, Depends, HTTPException, status, Path
+from sqlmodel import Session, select
 from typing import Annotated
-from datetime import datetime
-from blog_api.schemas.post import PostIn, PostOut
+from datetime import datetime, timezone
+import uuid
+from ..models import PostIn, PostOut, Post
+from .. import database as db
 
 router = APIRouter(
     prefix="/posts",
     tags=["posts"],
-    # TODO Add database dependency
-    # dependencies=[Depends(database)],
 )
 
-posts = {}
-id = 1
 
-@router.get('/')
-def get_posts():
-    return posts
+SessionDep = Annotated[Session, Depends(db.get_session)]
 
-@router.post('/', status_code=status.HTTP_201_CREATED)
-def create_post(post_in: PostIn) -> PostOut:
-    global id, posts
-    post = PostOut(**post_in.model_dump(), id=id, created_at=datetime.now(), updated_at=datetime.now())
-    posts[id] = post
-    id += 1
-    return post
+@router.get('/', response_model=list[PostOut])
+def get_posts(session: SessionDep) -> list[PostOut]:
+    return db.get_posts(session)
 
-@router.put('/{id}')
-def update_post(id: Annotated[int, Path(title="The ID of the post")], post_in: PostIn) -> PostOut:
-    global posts
-    if id not in posts:
+@router.post('/', status_code=status.HTTP_201_CREATED, response_model=PostOut)
+def create_post(post_in: PostIn, session: SessionDep) -> PostOut:
+    new_post = Post(**post_in.model_dump())
+    post_out = db.create_post(session, new_post)
+    return post_out
+
+@router.put('/{id}', response_model=PostOut)
+def update_post(id: Annotated[uuid.UUID, Path(title="The ID of the post")], post_in: PostIn, session: SessionDep) -> PostOut:
+    update_data = post_in.model_dump(exclude_unset=True)
+    updated_post = db.update_post(session, id, update_data)
+    if updated_post is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Post not found")
-    existing_post = posts[id]
-    updated_post = PostOut(
-        **post_in.model_dump(),
-        id=id,
-        created_at=existing_post.created_at,
-        updated_at=datetime.now()
-    )
-    posts[id] = updated_post
     return updated_post
 
 @router.delete('/{id}', status_code=status.HTTP_204_NO_CONTENT)
-def delete_post(id: Annotated[int, Path(title="The ID of the post")]) -> None:
-    global posts
-    if id not in posts:
+def delete_post(id: Annotated[uuid.UUID, Path(title="The ID of the post")], session: SessionDep) -> None:
+    post_out = db.delete_post(session, id)
+    if post_out is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Post not found")
-    posts.pop(id)
+    return None
 
-@router.get('/{id}')
-def get_post(id: Annotated[int, Path(title="The ID of the post")]) -> PostOut:
-    global posts
-    if id not in posts:
+@router.get('/{id}', response_model=PostOut)
+def get_post(id: Annotated[uuid.UUID, Path(title="The ID of the post")], session: SessionDep) -> PostOut:
+    post_out = db.get_post(session, id)
+    if post_out is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Post not found")
-    post = posts[id]
-    return post
+    return post_out
