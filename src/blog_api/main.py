@@ -6,7 +6,6 @@ from .database import create_db_and_tables, create_posts
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     create_db_and_tables()
-    create_posts()
     yield
 
 app = FastAPI(lifespan=lifespan)
