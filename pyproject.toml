@@ -5,10 +5,7 @@ description = "Add your description here"
 readme = "README.md"
 authors = [{ name = "neo-brakus", email = "brakusneo@gmail.com" }]
 requires-python = ">=3.14"
-dependencies = [
-    "fastapi[standard]>=0.143.0",
-    "sqlmodel>=0.0.48",
-]
+dependencies = ["fastapi[standard]>=0.143.0", "sqlmodel>=0.0.48"]
 
 [tool.fastapi]
 entrypoint = "src.blog_api.main:app"
@@ -21,7 +18,7 @@ requires = ["uv_build>=0.13.0,<0.14.0"]
 build-backend = "uv_build"
 
 [dependency-groups]
-dev = [
-    "httpx2>=2.18.1",
-    "pytest>=9.2.0",
-]
+dev = ["httpx2>=2.18.1", "pytest>=9.2.0", "pytest-cov>=7.1.0"]
+
+[tool.coverage.report]
+exclude_also = ["if __name__ == .__main__.:"]
