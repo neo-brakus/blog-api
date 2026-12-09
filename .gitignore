@@ -23,6 +23,7 @@ site_build
 venv
 docs.zip
 archive.zip
+digest.txt
 
 # vim temporary files
 *~

@@ -20,7 +20,7 @@ SessionDep = Annotated[Session, Depends(db.get_session)]
 def get_posts(
     session: SessionDep,
     offset: int = Query(default=0, ge=0),
-    limit: int = Query(default=100, ge=0, le=100),
+    limit: int = Query(default=100, ge=1, le=100),
 ) -> list[PostOut]:
     return db.get_posts(session, offset, limit)
 

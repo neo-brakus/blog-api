@@ -10,7 +10,7 @@ from blog_api.main import app
 @pytest.fixture(name="engine")
 def engine_fixture():
     engine = create_engine(
-        "sqlite://",  # Creates a in-memory db for testing
+        "sqlite://",  # Creates an in-memory db for testing
         connect_args={"check_same_thread": False},
         poolclass=StaticPool,
     )

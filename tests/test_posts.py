@@ -16,7 +16,7 @@ def test_posts_validation_errors(client: TestClient):
     invalid_id = "not-a-uuid"
 
     # Test query parameters out of bounds.
-    for query in ("limit=101", "limit=-1", "offset=-1"):
+    for query in ("limit=101", "limit=0", "offset=-1"):
         response = client.get(f"/posts/?{query}")
         assert response.status_code == 422
 
