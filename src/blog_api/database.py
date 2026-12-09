@@ -27,22 +27,16 @@ def create_db_and_tables():
 
 
 def get_posts(session: Session, offset: int, limit: int) -> list[Post]:
-    statement = select(Post).offset(offset).limit(limit)
+    statement = select(Post).order_by(Post.id).offset(offset).limit(limit)
     results = session.exec(statement)
     return list(results.all())
 
 
 def get_post(session: Session, id: uuid.UUID) -> Post | None:
-    # statement = select(Post).where(Post.id == id)
-    # results = session.exec(statement)
-    # return results.one_or_none()
     return session.get(Post, id)
 
 
 def delete_post(session: Session, id: uuid.UUID) -> bool:
-    # statement = select(Post).where(Post.id == id)
-    # results = session.exec(statement)
-    # post = results.one_or_none()
     post = session.get(Post, id)
 
     if post is None:
@@ -54,9 +48,6 @@ def delete_post(session: Session, id: uuid.UUID) -> bool:
 
 
 def update_post(session: Session, id: uuid.UUID, update_data: dict) -> Post | None:
-    # statement = select(Post).where(Post.id == id)
-    # results = session.exec(statement)
-    # post_db = results.one_or_none()
     post_db = session.get(Post, id)
 
     if post_db is None:
@@ -79,7 +70,7 @@ def create_post(session: Session, post: Post) -> Post:
     return post
 
 
-def main():  # Running as script creates the table with some data
+def main():  # Creates tables and seeds sample data when run directly
     create_db_and_tables()
     with Session(engine) as session:
         seed_posts(session)
