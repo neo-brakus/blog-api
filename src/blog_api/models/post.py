@@ -24,9 +24,12 @@ class Category(StrEnum):
 
 
 class BasePost(SQLModel):
+    """Fields shared by the API input, API output and DB table models."""
+
     title: str
     content: str
     category: Category
+    # SQLite has no list type, so tags are stored as a JSON column
     tags: list[Tag] = Field(default_factory=list, sa_column=Column(JSON))
 
 
@@ -41,8 +44,6 @@ class PostOut(BasePost):
 
 
 class Post(BasePost, table=True):
-    id: uuid.UUID | None = Field(
-        default_factory=uuid.uuid7, primary_key=True
-    )  # Can be None if the DB has not given it yet
+    id: uuid.UUID = Field(default_factory=uuid.uuid7, primary_key=True)
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
