@@ -79,7 +79,7 @@ def delete_post(session: Session, id: uuid.UUID) -> bool:
 
     session.delete(post)
     session.commit()
-    return
+    return True
 
 
 def update_post(session: Session, id: uuid.UUID, update_data: dict) -> Post | None:
