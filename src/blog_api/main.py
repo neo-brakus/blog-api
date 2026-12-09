@@ -13,8 +13,6 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(lifespan=lifespan)
-
 description = "A lightweight API for managing blog posts, categories, and tags."
 
 tags_metadata = [
