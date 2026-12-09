@@ -37,5 +37,5 @@ def get_health():
     return {"status": "healthy"}
 
 
-if __name__ == "__main__":  # For debugging
+if __name__ == "__main__":  # Run Uvicorn directly for local debugging
     uvicorn.run(app, host="0.0.0.0", port=8000)
