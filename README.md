@@ -116,3 +116,5 @@ tests/               # pytest suite using an in-memory SQLite database
 - **Timestamps:** SQLite drops timezone info, so a small `UTCDateTime` column type stores UTC and returns timezone-aware values. Naive datetimes are rejected.
 - **Tags:** SQLite has no list type, so tags are stored in a JSON column.
 - **Tests:** each test gets a fresh in-memory database and overrides the session dependency, so nothing touches `post.db`.
+
+<!-- Project URL: https://roadmap.sh/projects/blogging-platform-api -->
