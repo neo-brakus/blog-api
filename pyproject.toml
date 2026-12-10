@@ -25,10 +25,7 @@ dev = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "--cov=blog_api --cov-report=term-missing"
-
-[tool.coverage.run]
-branch = true
+addopts = "--cov=src/blog_api --cov-branch --cov-report=term-missing"
 
 [tool.coverage.report]
 fail_under = 90
