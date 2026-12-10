@@ -14,56 +14,48 @@ router = APIRouter(
 
 # Session dependency required for database operations
 SessionDep = Annotated[Session, Depends(db.get_session)]
+PostId = Annotated[uuid.UUID, Path(title="The ID of the post")]
 
 
-@router.get("/", response_model=list[PostOut])
+def post_not_found() -> HTTPException:
+    return HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Post not found")
+
+
+@router.get("/")
 def get_posts(
     session: SessionDep,
-    offset: int = Query(default=0, ge=0),
-    limit: int = Query(default=100, ge=1, le=100),
+    offset: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=1, le=100)] = 100,
 ) -> list[PostOut]:
-    return db.get_posts(session, offset, limit)
+    return [
+        PostOut.model_validate(post) for post in db.get_posts(session, offset, limit)
+    ]
 
 
-@router.post("/", status_code=status.HTTP_201_CREATED, response_model=PostOut)
+@router.post("/", status_code=status.HTTP_201_CREATED)
 def create_post(session: SessionDep, post_in: PostIn) -> PostOut:
-    new_post = Post.model_validate(post_in)
-    post_out = db.create_post(session, new_post)
-    return post_out
+    post = Post.model_validate(post_in)
+    created_post = db.create_post(session, post)
+    return PostOut.model_validate(created_post)
 
 
-@router.put("/{id}", response_model=PostOut)
-def update_post(
-    session: SessionDep,
-    id: Annotated[uuid.UUID, Path(title="The ID of the post")],
-    post_in: PostIn,
-) -> PostOut:
-    update_data = post_in.model_dump()
-    updated_post = db.update_post(session, id, update_data)
-    if updated_post is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Post not found"
-        )
-    return updated_post
+@router.put("/{post_id}")
+def update_post(session: SessionDep, post_id: PostId, post_in: PostIn) -> PostOut:
+    post = db.update_post(session, post_id, post_in)
+    if post is None:
+        raise post_not_found()
+    return PostOut.model_validate(post)
 
 
-@router.delete("/{id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_post(
-    session: SessionDep, id: Annotated[uuid.UUID, Path(title="The ID of the post")]
-) -> None:
-    if not db.delete_post(session, id):
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Post not found"
-        )
+@router.delete("/{post_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_post(session: SessionDep, post_id: PostId) -> None:
+    if not db.delete_post(session, post_id):
+        raise post_not_found()
 
 
-@router.get("/{id}", response_model=PostOut)
-def get_post(
-    session: SessionDep, id: Annotated[uuid.UUID, Path(title="The ID of the post")]
-) -> PostOut:
-    post_out = db.get_post(session, id)
-    if post_out is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Post not found"
-        )
-    return post_out
+@router.get("/{post_id}")
+def get_post(session: SessionDep, post_id: PostId) -> PostOut:
+    post = db.get_post(session, post_id)
+    if post is None:
+        raise post_not_found()
+    return PostOut.model_validate(post)
