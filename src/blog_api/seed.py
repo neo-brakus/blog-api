@@ -1,4 +1,4 @@
-from sqlmodel import Session
+from sqlmodel import Session, select
 
 from blog_api.models import Category, Post, PostIn, Tag
 
@@ -25,6 +25,9 @@ SEED_POSTS = [
 
 
 def seed_posts(session: Session) -> list[Post]:
+    """Insert the sample posts. Returns the new posts, or [] if any already exist."""
+    if session.exec(select(Post).limit(1)).first() is not None:
+        return []
     posts = [Post.model_validate(post) for post in SEED_POSTS]
     session.add_all(posts)
     session.commit()
