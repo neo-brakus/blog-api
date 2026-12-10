@@ -1,19 +1,22 @@
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
+from typing import Literal
 
 import uvicorn
 from fastapi import FastAPI
+from pydantic import BaseModel
 
 from .database import create_db_and_tables
 from .routers import router
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
     create_db_and_tables()
     yield
 
 
-description = "A lightweight API for managing blog posts, categories, and tags."
+description = "A lightweight API for managing blog posts."
 
 tags_metadata = [
     {
@@ -32,10 +35,14 @@ app = FastAPI(
 app.include_router(router)
 
 
+class Health(BaseModel):
+    status: Literal["healthy"]
+
+
 @app.get("/health")
-def get_health():
-    return {"status": "healthy"}
+def get_health() -> Health:
+    return Health(status="healthy")
 
 
 if __name__ == "__main__":  # Run Uvicorn directly for local debugging
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    uvicorn.run(app, host="127.0.0.1", port=8000)
