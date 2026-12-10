@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session
 
 from blog_api.models import Post, PostOut
+from blog_api.models.post import CONTENT_MAX_LENGTH, TITLE_MAX_LENGTH
 from blog_api.seed import SEED_POSTS, seed_posts
 
 
@@ -18,6 +19,20 @@ def test_posts_validation_errors(client: TestClient):
     # Test query parameters out of bounds.
     for query in ("limit=101", "limit=0", "offset=-1"):
         response = client.get(f"/posts/?{query}")
+        assert response.status_code == 422
+
+    # Test title and content length out of bounds.
+    out_of_bounds_bodies = [
+        {**valid_body, "title": ""},
+        {**valid_body, "title": "x" * (TITLE_MAX_LENGTH + 1)},
+        {**valid_body, "content": ""},
+        {**valid_body, "content": "x" * (CONTENT_MAX_LENGTH + 1)},
+    ]
+    for body in out_of_bounds_bodies:
+        response = client.post("/posts/", json=body)
+        assert response.status_code == 422
+
+        response = client.put(f"/posts/{some_id}", json=body)
         assert response.status_code == 422
 
     # Test invalid body.
@@ -79,8 +94,9 @@ def test_posts_successful(client: TestClient, session: Session):
     assert updated["title"] == "Updated title"
     assert updated["content"] == original["content"]
     assert updated["created_at"] == original["created_at"]
-    assert datetime.fromisoformat(updated["updated_at"]) > datetime.fromisoformat(
-        original["updated_at"]
+    assert (
+        datetime.fromisoformat(updated["updated_at"]).timestamp()
+        > datetime.fromisoformat(original["updated_at"]).timestamp()
     )
 
     seeded = [
@@ -99,7 +115,11 @@ def test_posts_successful(client: TestClient, session: Session):
         post = response.json()
         assert {key: post[key] for key in body} == body
         assert uuid.UUID(post["id"]).version == 7
-        assert to_json(session.get(Post, uuid.UUID(post["id"]))) == post
+
+        db_post = session.get(Post, uuid.UUID(post["id"]))
+        assert db_post is not None
+        assert to_json(db_post) == post
+
         created.append(post)
 
     all_ids = [post["id"] for post in seeded + created]
