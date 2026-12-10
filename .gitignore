@@ -1,36 +1,25 @@
-.idea
-.ipynb_checkpoints
-.mypy_cache
-.vscode
-__pycache__
-.pytest_cache
-htmlcov
-dist
-site
-site_zensical_src
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Environments
+.venv/
+.env
+
+# Tooling caches and reports
+.pytest_cache/
+.ruff_cache/
 .coverage*
+htmlcov/
 coverage.xml
-.netlify
-test.db
-post.db
-log.txt
-context.txt
-Pipfile.lock
-env3.*
-env
-docs_build
-site_build
-venv
-docs.zip
-archive.zip
-digest.txt
 
-# vim temporary files
-*~
-.*.sw?
-.cache
+# App data
+*.db
 
-# macOS
+# Editors and OS
+.idea/
+.vscode/
 .DS_Store
-
-.codspeed
